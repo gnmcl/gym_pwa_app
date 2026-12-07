@@ -16,6 +16,13 @@
   --danger: #ffac9e;
   --warning: #f2cf89;
   --radius: 14px;
+  /* motion: one UI ease-out, no overshoot; hover in 150ms, out 120ms, press 90ms */
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+  --m-in: 150ms;
+  --m-out: 120ms;
+  --m-press: 90ms;
+  --m-panel: 200ms;
   color-scheme: dark;
   font-variant-numeric: tabular-nums;
 }
@@ -119,14 +126,32 @@ select {
   font-size: 1rem;
   font-weight: 500;
   min-width: 0;
+  transition:
+    border-color var(--m-out) var(--ease),
+    box-shadow var(--m-out) var(--ease),
+    background-color var(--m-out) var(--ease);
 }
 input::placeholder {
   color: #8e9885;
   opacity: 1;
 }
+input:not([type='checkbox'], [type='file']):hover,
+select:hover {
+  border-color: #646e59;
+}
 input:focus,
 select:focus {
   border-color: var(--lime);
+}
+/* a field draws its own ring: a 2px lime line and a soft halo, at once (no fade on focus) */
+input:not([type='checkbox'], [type='file']):focus-visible,
+select:focus-visible {
+  outline: none;
+  background-color: #171c13;
+  box-shadow:
+    0 0 0 1px var(--lime),
+    0 0 0 4px rgb(205 242 100 / 0.16);
+  transition-duration: 0s;
 }
 input[type='checkbox'] {
   accent-color: var(--lime);
@@ -168,29 +193,41 @@ a {
   text-align: center;
   line-height: 1.4;
   transition:
-    background 0.16s ease,
-    color 0.16s ease;
+    background-color var(--m-out) var(--ease),
+    color var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease),
+    transform var(--m-press) var(--ease);
+}
+.button:hover:not(:disabled, .disabled) {
+  transition-duration: var(--m-in), var(--m-in), var(--m-in), var(--m-press);
 }
 .button.primary {
   background: var(--lime);
   color: #18200c;
 }
-.button.primary:hover:not(:disabled) {
+.button.primary:hover:not(:disabled, .disabled) {
   background: #dbff83;
+}
+.button.primary:active:not(:disabled, .disabled) {
+  background: #bfe24f;
 }
 .button.secondary {
   background: var(--raised);
   border-color: #3e4637;
 }
-.button.secondary:hover:not(:disabled) {
+.button.secondary:hover:not(:disabled, .disabled) {
   background: #343c2c;
+  border-color: #56614a;
+}
+.button.secondary:active:not(:disabled, .disabled) {
+  background: #2c3326;
 }
 .button.ghost {
   background: transparent;
   color: var(--muted);
   padding: 10px 12px;
 }
-.button.ghost:hover:not(:disabled) {
+.button.ghost:hover:not(:disabled, .disabled) {
   background: var(--raised);
   color: var(--text);
 }
@@ -199,8 +236,42 @@ a {
   color: #ffd2c9;
   border-color: #805044;
 }
-.button:active:not(:disabled) {
-  transform: translateY(1px);
+.button.danger:hover:not(:disabled, .disabled) {
+  background: #542d25;
+  border-color: #9a6152;
+}
+/* the step: up 1px under a fine pointer, down 1px and 1.5% smaller on press */
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled, .disabled) {
+    transform: translateY(-1px);
+  }
+}
+.button:active:not(:disabled, .disabled) {
+  transform: translateY(1px) scale(0.985);
+}
+/* arrows travel 3px toward where they lead; the arrow never jumps on a disabled button */
+.button > .icon-arrow,
+.button > .icon-back,
+.history-list > button > .icon-arrow {
+  transition: transform var(--m-out) var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled, .disabled) > .icon-arrow,
+  .history-list > button:hover > .icon-arrow {
+    transform: translateX(3px);
+    transition-duration: var(--m-in);
+  }
+  .button:hover:not(:disabled, .disabled) > .icon-back {
+    transform: translateX(-3px);
+    transition-duration: var(--m-in);
+  }
+}
+.button:focus-visible > .icon-arrow,
+.history-list > button:focus-visible > .icon-arrow {
+  transform: translateX(3px);
+}
+.button:focus-visible > .icon-back {
+  transform: translateX(-3px);
 }
 .row {
   display: flex;
@@ -1720,6 +1791,295 @@ a {
     min-width: 90px;
   }
 }
+/* ------------------------------------------------------------------ micro-interactions
+   Every control answers the pointer, the finger and the keyboard; nothing moves on scroll.
+   Hover steps only under a fine pointer, so a phone never keeps a stuck hover. */
+
+/* header: the settings disc and the wordmark */
+.settings-button {
+  transition:
+    color var(--m-out) var(--ease),
+    background-color var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease),
+    transform var(--m-press) var(--ease);
+}
+.settings-button:hover {
+  border-color: #56614a;
+  transition-duration: var(--m-in), var(--m-in), var(--m-in), var(--m-press);
+}
+.settings-button.active {
+  border-color: #5d7336;
+}
+.settings-button:active,
+.wordmark:active {
+  transform: scale(0.96);
+}
+.wordmark {
+  transition: transform var(--m-press) var(--ease);
+}
+
+/* navigation: colour steps, the current page keeps a still 2px lime bar */
+.main-nav > button {
+  position: relative;
+  transition:
+    background-color var(--m-out) var(--ease),
+    color var(--m-out) var(--ease);
+}
+.main-nav > button > .icon {
+  transition: transform var(--m-press) var(--ease);
+}
+.main-nav > button:hover {
+  color: var(--text);
+  transition-duration: var(--m-in);
+}
+.main-nav > button.active:hover {
+  color: var(--lime);
+}
+.main-nav > button.active::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 15px;
+  bottom: 15px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--lime);
+}
+.main-nav > button:active > .icon {
+  transform: scale(0.9);
+}
+@media (max-width: 760px) {
+  .main-nav > button.active::before {
+    top: -5px;
+    bottom: auto;
+    left: 50%;
+    width: 24px;
+    height: 2px;
+    margin-left: -12px;
+    border-radius: 0 0 2px 2px;
+  }
+  .main-nav > button:hover {
+    background: transparent;
+  }
+}
+
+/* lists you pick from: a tone step on hover, a deeper one on press */
+.exercise-list > button,
+.history-list > button,
+.rest-presets button {
+  transition:
+    background-color var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease),
+    color var(--m-out) var(--ease);
+}
+.exercise-list > button:hover:not(:disabled),
+.history-list > button:hover,
+.rest-presets button:hover:not(:disabled) {
+  transition-duration: var(--m-in);
+}
+.exercise-list > button:hover:not(:disabled, .selected) {
+  border-color: var(--line);
+}
+.exercise-list > button:active:not(:disabled),
+.history-list > button:active {
+  background: #20251e;
+}
+.exercise-number,
+.set-position {
+  transition:
+    color var(--m-out) var(--ease),
+    background-color var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease);
+}
+.history-list > button {
+  border-radius: 0;
+}
+.history-list > button > .icon-arrow {
+  color: var(--muted);
+}
+.history-list > button:hover > .icon-arrow {
+  color: var(--lime);
+}
+.rest-presets button {
+  border-radius: 6px;
+}
+.rest-presets button:active:not(:disabled) {
+  background: #435433;
+}
+.rest-presets button[aria-expanded='true'] {
+  color: var(--lime);
+}
+
+/* the "use previous values" text link: its underline brightens, the box never steps */
+.use-previous.button {
+  text-decoration-color: rgb(174 182 167 / 0.45);
+  transition:
+    color var(--m-out) var(--ease),
+    text-decoration-color var(--m-out) var(--ease);
+}
+.use-previous.button:hover:not(:disabled) {
+  background: transparent;
+  color: var(--lime);
+  text-decoration-color: currentColor;
+  transform: none;
+}
+.use-previous.button:active:not(:disabled) {
+  transform: none;
+  opacity: 0.8;
+}
+
+/* weekday chips */
+.weekdays span {
+  transition:
+    background-color var(--m-out) var(--ease),
+    border-color var(--m-out) var(--ease),
+    color var(--m-out) var(--ease),
+    transform var(--m-press) var(--ease);
+}
+.weekdays label:hover input:not(:checked) + span {
+  border-color: #5d6853;
+  color: var(--text);
+}
+.weekdays label:active span {
+  transform: scale(0.95);
+}
+
+/* settings toggles: the checkbox becomes a switch, still a native checkbox for keyboard and screen readers */
+.toggle input[type='checkbox'] {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  width: 46px;
+  height: 28px;
+  min-height: 28px;
+  margin: 0;
+  border-radius: 999px;
+  border: 1px solid #5a6450;
+  background: #2a3025;
+  transition:
+    background-color 180ms var(--ease),
+    border-color 180ms var(--ease);
+}
+.toggle input[type='checkbox']::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #c9d1c0;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.35);
+  transform-origin: 0 50%;
+  transition:
+    transform 180ms var(--ease),
+    background-color 180ms var(--ease);
+}
+.toggle:hover input[type='checkbox']:not(:checked, :disabled) {
+  border-color: #6f7b63;
+}
+.toggle input[type='checkbox']:checked {
+  background: var(--lime);
+  border-color: var(--lime);
+}
+.toggle input[type='checkbox']:checked::before {
+  transform: translateX(18px);
+  background: #18200c;
+}
+.toggle input[type='checkbox']:active:not(:disabled)::before {
+  transform: scaleX(1.2);
+  transition-duration: var(--m-press);
+}
+.toggle input[type='checkbox']:checked:active:not(:disabled)::before {
+  transform: translateX(14px) scaleX(1.2);
+}
+.toggle input[type='checkbox']:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.toggle:has(input:disabled) {
+  cursor: not-allowed;
+}
+
+/* a confirmed set: the tick draws itself once, the moment it appears */
+.set-position .icon-check path,
+.exercise-number .icon-check path,
+.exercise-complete > .icon-check path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: tick-draw 360ms var(--ease) both;
+}
+.set-position .icon-check,
+.exercise-number .icon-check {
+  animation: tick-settle 260ms var(--ease-enter) both;
+}
+@keyframes tick-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes tick-settle {
+  from {
+    transform: scale(0.7);
+  }
+}
+.rest-panel {
+  transition: border-color 300ms var(--ease);
+}
+
+/* dialogs open with a short fade and a 8px settle; the backdrop fades with them */
+.dialog[open] {
+  animation: dialog-in var(--m-panel) var(--ease-enter) both;
+}
+.dialog[open]::backdrop {
+  animation: backdrop-in var(--m-panel) var(--ease) both;
+}
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* the welcome hero enters once: the headline rises, then the words and buttons, the photo settles */
+.welcome > img {
+  animation: hero-settle 1100ms var(--ease-enter) both;
+}
+.welcome-content > * {
+  animation: hero-rise 560ms var(--ease-enter) both;
+}
+.welcome-content > h2 {
+  animation-duration: 700ms;
+}
+.welcome-content > :nth-child(2) {
+  animation-delay: 260ms;
+}
+.welcome-content > :nth-child(3) {
+  animation-delay: 320ms;
+}
+.welcome-content > :nth-child(4) {
+  animation-delay: 380ms;
+}
+.welcome-content > :nth-child(5) {
+  animation-delay: 440ms;
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes hero-settle {
+  from {
+    transform: scale(1.05);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -1727,6 +2087,21 @@ a {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+  /* colours still change and a press shows as a deeper tone; nothing travels or scales */
+  .button:is(:hover, :active, :focus-visible),
+  .button > .icon,
+  .settings-button:active,
+  .wordmark:active,
+  .main-nav > button:active > .icon,
+  .weekdays label:active span,
+  .history-list > button > .icon-arrow,
+  .toggle input[type='checkbox']:active::before {
+    transform: none !important;
+  }
+  .toggle input[type='checkbox']:checked::before,
+  .toggle input[type='checkbox']:checked:active::before {
+    transform: translateX(18px) !important;
   }
 }
 @media (max-width: 760px) and (max-height: 550px) {
