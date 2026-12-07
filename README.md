@@ -52,6 +52,23 @@ Il timer salva una scadenza assoluta e calcola il tempo rimanente rispetto all�
 
 Suono e vibrazione sono facoltativi, inizialmente disattivati e mostrati come disponibili solo se supportati. Il riscontro visivo è sempre presente. Non sono garantiti avvisi puntuali con app chiusa, dispositivo bloccato o browser sospeso. Anche le politiche di riproduzione audio del browser possono limitarli.
 
+## App iOS e Dynamic Island
+
+`ios/` contiene la stessa app web dentro un guscio [Capacitor](https://capacitorjs.com), con una Live Activity per il recupero. Quando confermi una serie, il conto alla rovescia compare nella Dynamic Island e sulla schermata di blocco, insieme all’esercizio, alla serie completata e a quella successiva. iOS fa avanzare il timer da solo, anche con l’app sospesa. A recupero scaduto mostra “Si riparte”. +15 s e i preset aggiornano l’attività, mentre Salta, la fine della sessione e il ritorno in app a recupero terminato la chiudono. Sul web non cambia nulla.
+
+- `src/core/liveActivity.ts` ricava i contenuti da `rest` e li invia al plugin nativo solo quando cambiano.
+- `ios/App/App/RestActivityPlugin.swift` avvia, aggiorna e chiude l’attività con ActivityKit.
+- `ios/App/RestActivity/` è l’estensione widget con la grafica della Live Activity (palette di `DESIGN.md`).
+
+Richiede Xcode 15 o successivo e iOS 16.2 o successivo sul telefono.
+
+```bash
+npm run ios:sync
+npm run ios:open
+```
+
+In Xcode, sotto Signing & Capabilities, scegli il tuo Team sia per il target **App** sia per **RestActivityExtension**. Se `it.serie.app` è già in uso, cambia il bundle identifier: quello dell’estensione deve restare `<app>.RestActivity`. Poi avvia l’app su un iPhone collegato. Con un Apple ID gratuito l’installazione scade dopo 7 giorni. Dopo ogni modifica al codice web, ripeti `npm run ios:sync`.
+
 ## Offline, installazione e aggiornamenti
 
 La build precachea applicazione, icone, font e fotografia locali. Non usa CDN o API nell’uso quotidiano. Dopo la preparazione offline, scheda, sessioni, storico e backup funzionano senza rete. Le prove offline vanno eseguite su `npm run preview`, non sul dev server.

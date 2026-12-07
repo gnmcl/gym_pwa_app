@@ -9,7 +9,8 @@ import {
   previousSet,
   undoSet,
 } from '../core/logic';
-import { Button, Icon, Modal, clock, number, dateLabel } from './ui';
+import { BackButton, Button, Icon, Modal, clock, number, dateLabel } from './ui';
+import { confirmTap, restEndVibration } from '../core/native';
 type Act = (fn: (d: AppData) => void, optimistic?: boolean) => Promise<boolean>;
 export function SessionSummary({ session }: { session: Session }) {
   const count = completedCount(session),
@@ -86,7 +87,7 @@ function RestTimer({ data, act, busy }: { data: AppData; act: Act; busy: boolean
     const key = `${rest.setId}:${rest.endsAt}`;
     if (notified.current === key) return;
     notified.current = key;
-    if (data.preferences.vibration && navigator.vibrate) navigator.vibrate([150, 80, 150]);
+    if (data.preferences.vibration) restEndVibration();
     if (data.preferences.sound && 'AudioContext' in window) {
       try {
         const ctx = new AudioContext(),
@@ -211,7 +212,8 @@ function SetForm({
     setError('');
     try {
       const ok = await act((d) => confirmSet(d, set.id, weight, reps));
-      if (!ok) setError('Serie non confermata. Controlla i valori o riprova dopo il salvataggio.');
+      if (ok) confirmTap();
+      else setError('Serie non confermata. Controlla i valori o riprova dopo il salvataggio.');
     } finally {
       lock.current = false;
     }
@@ -297,11 +299,14 @@ export function SessionView({
   act,
   busy,
   onFinished,
+  onBack,
 }: {
   data: AppData;
   act: Act;
   busy: boolean;
   onFinished: (session: Session | null) => void;
+  /** Back to the workout list; the session stays open and can be resumed. */
+  onBack: () => void;
 }) {
   const s = activeSession(data)!;
   const ex = s.exercises.find((e) => e.id === s.currentExerciseId) ?? s.exercises[0];
@@ -324,6 +329,7 @@ export function SessionView({
   }
   return (
     <>
+      <BackButton label="Torna agli allenamenti" onClick={onBack} />
       <div className="page-heading session-heading">
         <div>
           <h1>{s.dayName}</h1>
@@ -331,7 +337,7 @@ export function SessionView({
             {s.programName} · {count} / {s.sets.length} serie
           </p>
         </div>
-        <Button variant="ghost" disabled={busy} onClick={() => setEnding(true)}>
+        <Button variant="danger" disabled={busy} onClick={() => setEnding(true)}>
           Termina allenamento
         </Button>
       </div>

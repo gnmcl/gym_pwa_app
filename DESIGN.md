@@ -1,201 +1,172 @@
----
-name: Serie
-description: Una serie alla volta, con dati leggibili e conferme esplicite.
-colors:
-  bg: "#111410"
-  surface: "#1b1f1a"
-  raised: "#252a23"
-  line: "#394035"
-  text: "#f2f4ee"
-  muted: "#aeb6a7"
-  lime: "#cdf264"
-  danger: "#ffac9e"
-  warning: "#f2cf89"
-  primary-text: "#18200c"
-  primary-hover: "#dbff83"
-  secondary-hover: "#343c2c"
-  input-bg: "#151912"
-  input-line: "#495043"
-  placeholder: "#8e9885"
-  danger-bg: "#46251f"
-  danger-text: "#ffd2c9"
-  active-nav: "#29341a"
-typography:
-  display:
-    fontFamily: "Barlow Condensed, sans-serif"
-    fontSize: "5.7rem"
-    fontWeight: 700
-    lineHeight: 0.96
-    letterSpacing: "-0.02em"
-  headline:
-    fontFamily: "Barlow Condensed, sans-serif"
-    fontSize: "3.5rem"
-    fontWeight: 600
-    lineHeight: 1.04
-    letterSpacing: "-0.02em"
-  title:
-    fontFamily: "Barlow Condensed, sans-serif"
-    fontSize: "2rem"
-    fontWeight: 600
-    lineHeight: 1.04
-  body:
-    fontFamily: "Manrope Variable, sans-serif"
-    fontSize: "1rem"
-    fontWeight: 450
-    lineHeight: 1.65
-  label:
-    fontFamily: "Manrope Variable, sans-serif"
-    fontSize: "0.82rem"
-    fontWeight: 600
-  numeric-input:
-    fontFamily: "Manrope Variable, sans-serif"
-    fontSize: "2.1rem"
-    fontWeight: 650
-rounded:
-  badge: "6px"
-  weekday: "8px"
-  control: "10px"
-  panel: "14px"
-  dialog: "18px"
-spacing:
-  tight: "8px"
-  compact: "12px"
-  control-gap: "14px"
-  small: "16px"
-  medium: "20px"
-  section: "24px"
-  panel: "28px"
-  large: "32px"
-components:
-  button-primary:
-    backgroundColor: "{colors.lime}"
-    textColor: "{colors.primary-text}"
-    rounded: "{rounded.control}"
-    padding: "12px 19px"
-  button-primary-hover:
-    backgroundColor: "{colors.primary-hover}"
-  button-secondary:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.control}"
-    padding: "12px 19px"
-  button-secondary-hover:
-    backgroundColor: "{colors.secondary-hover}"
-  button-ghost:
-    backgroundColor: "transparent"
-    textColor: "{colors.muted}"
-    rounded: "{rounded.control}"
-    padding: "10px 12px"
-  button-danger:
-    backgroundColor: "{colors.danger-bg}"
-    textColor: "{colors.danger-text}"
-    rounded: "{rounded.control}"
-    padding: "12px 19px"
-  input:
-    backgroundColor: "{colors.input-bg}"
-    textColor: "{colors.text}"
-    rounded: "{rounded.control}"
-    padding: "11px 13px"
-  badge:
-    backgroundColor: "{colors.raised}"
-    textColor: "{colors.muted}"
-    rounded: "{rounded.badge}"
-    padding: "5px 9px"
-  day-card:
-    backgroundColor: "{colors.surface}"
-    rounded: "{rounded.panel}"
-    padding: "26px"
-  nav-active:
-    backgroundColor: "{colors.active-nav}"
-    textColor: "{colors.lime}"
-    padding: "14px 18px"
-  weekday:
-    textColor: "{colors.muted}"
-    rounded: "{rounded.weekday}"
-    height: "44px"
-    padding: "0 10px"
-  rest-panel:
-    backgroundColor: "#252e1d"
-    rounded: "{rounded.panel}"
-    padding: "18px 22px"
----
+# DESIGN.md: Serie
 
-# Design System: Serie
+Regole visive di Serie. Ogni modifica all'interfaccia le segue; se una regola va cambiata, si cambia prima qui.
 
-## Overview
+> **Stato.** I colori, i font e il movimento descritti sotto sono già nel codice (`src/styles.css`). Le regole su card, pulsanti, campi, angoli e badge sono l'**obiettivo**: le schermate esistenti vanno portate verso di esse un po' alla volta, partendo dall'allenamento. Il codice nuovo le segue da subito.
 
-**Creative North Star: "Una serie alla volta"**
+## 1. Carattere
 
-Serie usa superfici antracite e grafite con una lieve tinta verde, titoli condensati e numeri ben distinti. Il lime rende riconoscibili le azioni principali e gli stati selezionati o confermati. L'interfaccia privilegia la lettura rapida durante l'allenamento.
+Un quaderno da palestra digitale: scuro, asciutto, una sola cosa per volta. Si usa con una mano, tra una serie e l'altra, spesso sudati.
 
-Questo documento descrive l'implementazione in `src/styles.css`, `src/App.tsx` e `src/components/`, non una proposta futura. La fotografia scurita appartiene alla schermata iniziale; le superfici operative sono prevalentemente tipografiche.
+- **Calmo.** Poche superfici, nessuna decorazione. Lo stacco tra gli elementi lo fanno lo spazio e il tono, non bordi e ombre.
+- **Diretto.** In ogni schermata un'azione principale, evidente. Il resto si fa da parte.
+- **Numerico.** Pesi, ripetizioni e tempi sono i protagonisti: grandi, allineati, leggibili da un metro.
 
-**Key Characteristics:**
+## 2. Colori
 
-- Contrasto tra titoli condensati e controlli in Manrope.
-- Superfici scure separate da bordi sottili.
-- Lime per azioni principali, selezione e conferma.
-- Valori numerici tabulari e stati descritti anche con testo.
+Tre superfici, tre livelli di testo, un accento. Niente altri verdi scritti a mano: ogni colore nuovo passa da qui.
 
-## Colors
+| Token | Valore | Uso |
+|---|---|---|
+| `--bg` | `#111410` | Fondo dell'app |
+| `--surface` | `#1b1f1a` | Card, pannelli, campi |
+| `--raised` | `#252a23` | Pulsante tonale, hover, elemento selezionato |
+| `--line` | `#2a3026` | Divisori sottili (1px). Mai come contorno di una card |
+| `--text` | `#f2f4ee` | Testo principale |
+| `--muted` | `#aeb6a7` | Testo secondario, etichette |
+| `--subtle` | `#8e9885` | Placeholder, metadati minori |
+| `--lime` | `#cdf264` | Accento: azione principale, stato attivo, progresso |
+| `--lime-hover` / `--lime-press` | `#dbff83` / `#bfe24f` | Stati del pulsante principale |
+| `--on-lime` | `#18200c` | Testo e icone sopra il lime |
+| `--lime-tint` | `#29341a` | Fondo di un elemento attivo (tab, giorno scelto) |
+| `--danger` | `#ffac9e` | Errori e azioni distruttive, solo come colore del testo |
+| `--warning` | `#f2cf89` | Avvisi, solo come colore del testo o di un punto |
 
-### Primary
+Regole:
+- Il **lime** è raro: azioni principali, elemento attivo, serie completate, barra di avanzamento, freccia per tornare indietro. Mai per decorare un titolo o riempire una card.
+- Una schermata non mostra più di **un blocco pieno di lime** alla volta.
+- Testo su `--bg` e `--surface`: contrasto minimo 4.5:1. `--subtle` solo per testo che si può non leggere.
+- Solo tema scuro.
 
-Il lime identifica conferma, avanzamento, selezione e focus. Il testo scuro sul pulsante primario mantiene la gerarchia anche accanto a controlli secondari.
+## 3. Tipografia
 
-### Neutral
+Due famiglie, già installate:
 
-`bg` è il fondo generale; `surface` ospita schede e moduli; `raised` distingue controlli secondari e indicatori. `line` separa contenuti. `text` porta i dati principali, `muted` descrizioni e metadati. I campi hanno fondo e bordo propri.
+- **Barlow Condensed** (600–700): titoli, numeri grandi (peso, ripetizioni, timer, indice del giorno), logo.
+- **Manrope Variable** (450–700): tutto il resto.
 
-I colori semantici `danger` e `warning` accompagnano errori e avvisi. Le azioni distruttive hanno fondo rosso scuro e testo chiaro. Gli stati restano comprensibili tramite etichette, icone o messaggi: il colore non è l'unico segnale.
+Numeri sempre con `font-variant-numeric: tabular-nums`.
 
-## Typography
+| Ruolo | Font | Dimensione | Peso |
+|---|---|---|---|
+| Titolo di pagina | Barlow | 2.25rem (telefono) / 2.75rem | 600 |
+| Titolo di sezione | Barlow | 1.75rem | 600 |
+| Titolo di card | Barlow | 1.5rem | 600 |
+| Numero protagonista | Barlow | 2.5–3rem | 600 |
+| Testo | Manrope | 1rem | 450 |
+| Etichetta, pulsante | Manrope | 0.875rem | 650 |
+| Testo secondario | Manrope | 0.8125rem | 450 |
+| Minimo assoluto | Manrope | 0.75rem | — |
 
-Barlow Condensed è usato per titoli, marchio e numerazione delle giornate. Manrope Variable è usato per testo, etichette, controlli e dati. I valori nella frontmatter descrivono i ruoli base desktop; la scala non è un rapporto modulare unico.
+Regole:
+- I titoli sono brevi e non portano il punto finale come vezzo ripetuto: al massimo il titolo della pagina principale.
+- Niente testo sotto 0.75rem. Niente maiuscolo con spaziatura larga come decorazione.
+- I titoli di pagina non devono spingere il contenuto utile sotto metà schermo.
 
-Il titolo introduttivo scende a 4.7rem su mobile; il titolo pagina a 2.7rem e i titoli standard a 1.9rem. I titoli dell'esercizio hanno una scala dedicata, 2.7rem desktop e 2.5rem mobile. I sottotitoli ordinari usano Manrope, 1.1rem e peso 700. I paragrafi hanno misura massima di 70ch; molte descrizioni operative usano 0.8–0.9rem.
+## 4. Spazi, angoli, dimensioni
 
-Le cifre sono tabulari. I campi di registrazione hanno peso 650 e testo centrato; scendono a 2rem entro 760px e 1.85rem entro 480px. Le etichette conservano maiuscole e minuscole naturali.
+**Spaziatura:** solo multipli di 4. Scala: `4 · 8 · 12 · 16 · 24 · 32 · 48 · 64`.
+- Dentro un controllo: 12–16.
+- Tra elementi di un gruppo: 8–12.
+- Tra gruppi: 24–32.
+- Tra sezioni: 48.
+- Margine laterale: 20 su telefono, 32–56 su schermi grandi.
 
-## Layout
+**Angoli:** due valori, più il cerchio.
+- `--radius-control: 12px`: pulsanti, campi, chip, righe selezionabili.
+- `--radius-card: 20px`: card, pannelli, finestre di dialogo.
+- `999px`: solo interruttori, punti di stato, pulsanti tondi con sola icona, giorni della settimana.
 
-Su desktop la testata misura 88px e la navigazione laterale 228px. Il contenuto ha padding 48px 56px 80px e larghezza massima 1420px. Da 1500px il contenitore si centra con una riserva laterale per la navigazione. Entro 1100px la barra laterale scende a 188px e il padding del contenuto si riduce.
+**Ombre:** nessuna, tranne sulle finestre di dialogo e sul pannello di recupero quando galleggia sopra il contenuto.
 
-Entro 760px la testata misura 76px, la navigazione diventa una barra inferiore fissa di 74px più safe area, e il contenuto ha margini laterali di 20px. Il fondo del contenuto lascia spazio alla barra. Le giornate passano da due colonne a una entro 480px.
+**Tocco:** ogni elemento cliccabile è alto almeno **48px** (44px solo dentro liste fitte e per i chip; i giorni della settimana possono stringersi in larghezza per stare su una riga). Le azioni frequenti in allenamento stanno nella metà bassa dello schermo.
 
-La sessione ha elenco esercizi e area di registrazione affiancati su desktop. Su mobile l'elenco diventa una striscia orizzontale scorrevole, seguita dall'esercizio attivo. I campi carico/ripetizioni restano in due colonne. Il recupero attuale è nel flusso normale (`position: static`), sotto il modulo; non è sticky. La barra di salvataggio dell'editor è invece sticky, sopra la navigazione mobile. Con viewport bassa e campo a fuoco, la navigazione mobile scompare e il salvataggio torna nel flusso.
+## 5. Componenti
 
-## Elevation & Depth
+I componenti vivono in `src/components/ui.tsx`. Prima di scrivere uno stile nuovo in una schermata, si usa o si estende un componente esistente.
 
-La profondità deriva principalmente da toni e bordi. Schede e campi non hanno ombre. Il pannello recupero usa un'ombra contenuta (`0 8px 22px #090e0860`); il dialogo una più ampia (`0 22px 70px #0008`) e un backdrop scuro. La foto introduttiva usa luminosità e saturazione ridotte, con gradiente scuro per sostenere il testo.
+### Pulsante (`Button`)
+Tre livelli d'importanza, più il distruttivo:
 
-## Shapes
+| Variante | Aspetto | Quando |
+|---|---|---|
+| `primary` | Fondo lime, testo `--on-lime` | L'azione principale. **Una sola per schermata** |
+| `secondary` (tonale) | Fondo `--raised`, testo `--text`, nessun bordo | Azioni secondarie |
+| `ghost` | Solo testo `--muted`, fondo `--raised` all'hover | Azioni terziarie, icone |
+| `danger` | Come `ghost` ma testo `--danger` | Eliminare, terminare. La conferma avviene in una finestra |
 
-Controlli e campi condividono angoli morbidi; pannelli e dialoghi sono più arrotondati. Badge e selettori dei giorni hanno raggi più piccoli. Impostazioni, stato e numero della serie usano forme circolari. I bordi ordinari sono di 1px. Icone SVG lineari, senza riempimento, usano tratti arrotondati di 1.7px.
+- Altezza 48px, angolo 12px, padding orizzontale 20px, etichetta 0.875rem/650.
+- Icona a destra solo se indica una direzione (freccia) o un esito (spunta). Distanza dall'etichetta: 8px.
+- Un'azione che sembra testo deve comunque avere un'area cliccabile da 48px.
+- **Indietro** (`BackButton`): sola freccia `‹` lime, tonda da 48px, senza fondo (`--raised` all'hover), in alto a sinistra sopra il titolo. Il nome della destinazione va nell'etichetta accessibile.
 
-## Components
+### Card (`Card`)
+- Fondo `--surface`, angolo 20px, padding 24px (20px su telefono), **nessun bordo**.
+- Mai una card dentro un'altra card. Dentro una card si separa con spazio o con un divisore `--line`.
+- Una card attiva o selezionata cambia fondo (`--raised` o `--lime-tint`), non aggiunge un bordo.
+- Liste lunghe (storico, serie) non sono card: righe con divisore sottile.
 
-- **Pulsanti:** quattro varianti, `primary`, `secondary` (default), `ghost` e `danger`. Altezza minima ordinaria 48px; azioni compatte 44px. Hover cambia il fondo, pressione sposta di 1px; disabilitato usa opacità 0.45. Le transizioni di colore/fondo durano 0.16s e vengono rimosse con movimento ridotto.
-- **Focus:** anello lime di 2px, offset 4px; i giorni selezionabili usano offset 3px. Input e select cambiano anche colore del bordo. Il caricamento file mostra focus sul contenitore.
-- **Campi:** etichette visibili sopra il controllo, altezza minima 48px. I campi numerici principali misurano 80px su desktop e 74px su mobile. Valori suggeriti e valori confermati hanno testi distinti.
-- **Badge e giorni:** badge piccoli per metadati, variante lime per evidenza. I giorni sono checkbox con etichette visive, alte almeno 44px; selezione verde scuro, testo lime e bordo più evidente.
-- **Schede:** fondo `surface`, bordo `line`, padding dipendente dal contesto. La giornata mostra numero, titolo, riepilogo ed azione; il modulo serie porta due campi e una conferma a tutta larghezza, alta almeno 54px.
-- **Navigazione:** icona e testo, stato corrente semantico. Desktop con fondo verde scuro sulla voce attiva; mobile con testo e icona lime su fondo trasparente.
-- **Recupero:** tempo tabulare, stato testuale, incremento, salto e preset. Alla scadenza cambia il testo e il bordo diventa lime. Il pannello rimane sotto i campi.
-- **Dialoghi:** elemento HTML `dialog`, titolo, chiusura esplicita, scroll interno e backdrop. Larghezza massima 580px, con spazio laterale e altezza limitata dal viewport.
+### Campo di testo (`Field`)
+- Etichetta sopra, 0.8125rem/600, colore `--muted`, distanza 8px.
+- Campo: fondo `--surface` (o `--raised` se sta già su una card), **nessun bordo**, angolo 12px, altezza 48px, testo 1rem.
+- Focus: anello lime di 2px più alone tenue. Errore: anello `--danger` e messaggio sotto, in `--danger`.
+- Aiuto o errore sotto il campo, 0.8125rem.
 
-## Do's and Don'ts
+### Stepper numerico (`Stepper`)
+Per peso e ripetizioni in allenamento, al posto della tastiera.
+- Numero centrale in Barlow 2.5–3rem, tabulare.
+- Pulsanti `−` e `+` tondi da 48px, tonali, ai lati. Il valore resta modificabile toccando il numero.
+- Passi: peso 2.5 kg (configurabile), ripetizioni 1.
 
-### Do:
+### Badge e stato
+- Niente scatole colorate. Un badge è testo 0.75rem/600 in `--muted`, eventualmente preceduto da un punto colorato di 6px.
+- Un avviso è una riga di testo con icona o punto `--warning`, non un riquadro giallo.
+- Un errore che blocca è l'unico caso con fondo colorato (`error-banner`).
 
-- **Do** riusare i token CSS esistenti per sfondi, testo, bordi e lime.
-- **Do** mantenere etichette, unità e conferme esplicite accanto ai valori.
-- **Do** conservare focus visibile, safe area e controlli raggiungibili al tocco.
-- **Do** verificare contenuti lunghi, viewport stretti e movimento ridotto.
+### Chip (giorni della settimana, recuperi)
+- Altezza 44px, angolo 12px, fondo `--surface` (`--raised` se sta già su una card), testo `--muted`.
+- Selezionato: fondo `--lime-tint`, testo `--lime`. Nessun bordo in entrambi gli stati.
+- **Giorni della settimana:** cerchi con la sola iniziale maiuscola (L M M G V S D), sempre su una riga. Diametro 44px; sui telefoni stretti scende quanto serve per far stare i sette giorni (circa 37px a 360px). Il nome intero resta per i lettori di schermo.
 
-### Don't:
+### Interruttore
+- Checkbox nativa con aspetto da switch (già in `styles.css`, `.toggle`). Acceso = lime.
 
-- **Don't** usare il colore come unico indicatore di stato.
-- **Don't** presentare valori precedenti come serie già confermate.
-- **Don't** sovrapporre il recupero ai campi di registrazione.
-- **Don't** aggiungere ombre alle schede ordinarie o trasformare i badge in pulsanti senza uno stato interattivo.
+### Finestra di dialogo (`Modal`)
+- Fondo `--surface`, angolo 20px, padding 24px, ombra morbida, sfondo dietro scurito.
+- Titolo in Barlow 1.75rem, chiusura con pulsante `ghost` a icona.
+- Azioni in basso: principale a destra; su telefono a tutta larghezza.
+
+### Icone (`Icon`)
+- Un'unica famiglia: griglia 24px, tratto 1.7px, estremità arrotondate. Dimensione standard 20–22px.
+- Niente icone di altre librerie, niente emoji nell'interfaccia.
+
+## 6. Movimento
+
+Già definito in `styles.css`; si riusano i token, non si inventano durate.
+
+- `--ease` per gli stati, `--ease-enter` per ciò che entra.
+- Hover 150ms, uscita 120ms, pressione 90ms, pannelli 200ms.
+- Pressione: lieve abbassamento e scala 0.985. Hover con spostamento solo con puntatore fine.
+- Nulla si muove allo scorrimento. Nessun rimbalzo.
+- Con `prefers-reduced-motion` restano solo i cambi di colore.
+
+## 7. Da non fare
+
+- Bordi su ogni card, card dentro card, ombre diffuse.
+- Gradienti, effetti vetro, bagliori, sfondi decorativi.
+- Più di un pulsante lime per schermata.
+- Nuovi colori, raggi o durate scritti direttamente in una regola invece che come token.
+- Badge a pillola colorati, avvisi in riquadri colorati.
+- Testo sotto 0.75rem o grigio su grigio illeggibile.
+- Librerie di componenti esterne (shadcn, MUI, ecc.): lo stile resta nostro.
+- Stili scritti per una singola schermata quando esiste un componente adatto.
+
+## 8. Controllo prima di consegnare
+
+- [ ] La schermata ha una sola azione principale riconoscibile.
+- [ ] Colori, angoli, spazi e durate vengono tutti dai token qui sopra.
+- [ ] Nessuna card ha bordo; nessuna card è dentro un'altra.
+- [ ] Tutto il cliccabile è alto almeno 48px (44px nelle liste fitte).
+- [ ] Verificata su telefono (375px) e su desktop.
+- [ ] Navigabile da tastiera, con focus visibile.
+- [ ] Funziona con `prefers-reduced-motion`.

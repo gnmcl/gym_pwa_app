@@ -143,6 +143,16 @@ export function previousSet(d: AppData, exerciseId: string, position: number) {
     if (set?.value) return set.value;
   }
 }
+/**
+ * Removes the plan for good. History stays: sessions keep their own copy of names and sets,
+ * and the exercises are archived so past results still have a name.
+ */
+export function deleteProgram(d: AppData) {
+  if (activeSession(d))
+    throw new Error('Termina o scarta l’allenamento in corso prima di eliminare la scheda.');
+  d.program = null;
+  d.exercises = d.exercises.filter((e) => e.name.trim()).map((e) => ({ ...e, archived: true }));
+}
 export function demoProgram() {
   const exercises: Exercise[] = [
     'Squat',

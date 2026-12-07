@@ -74,7 +74,7 @@ export function Home({
           ) : (
             <section className="today-banner">
               <div>
-                <h2>{planned.length ? 'Oggi si allena.' : 'Il prossimo passo è tuo.'}</h2>
+                <h2>{planned.length ? 'Oggi ci alleniamo.' : 'Il prossimo passo è tuo.'}</h2>
                 <p>
                   {planned.length
                     ? `${planned.map((d) => d.name).join(' · ')} in programma. Puoi scegliere anche un’altra giornata.`

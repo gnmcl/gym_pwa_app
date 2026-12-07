@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import type { AppData, Backup } from '../core/model';
 import { activeSession } from '../core/model';
-import { downloadBackup, parseBackup } from '../core/backup';
+import { parseBackup } from '../core/backup';
+import { exportBackup, vibrationAvailable } from '../core/native';
 import type { PWAState } from '../core/pwa';
 import { Button, Icon, Modal } from './ui';
 export function Settings({
@@ -49,12 +50,18 @@ export function Settings({
       <section className="settings-section">
         <h2>I tuoi dati restano qui.</h2>
         <p>
-          Serie salva i dati in questo browser, su questo dispositivo e all’indirizzo dell’app.
-          Cancellare i dati del sito può eliminarli. Un backup ti permette di recuperarli o
-          trasferirli.
+          {pwa.native
+            ? 'Serie salva i dati solo su questo iPhone, senza account e senza server. Eliminare l’app li cancella. Un backup ti permette di recuperarli o trasferirli.'
+            : 'Serie salva i dati in questo browser, su questo dispositivo e all’indirizzo dell’app. Cancellare i dati del sito può eliminarli. Un backup ti permette di recuperarli o trasferirli.'}
         </p>
         <div className="actions">
-          <Button disabled={busy} onClick={() => downloadBackup(data)}>
+          <Button
+            disabled={busy}
+            onClick={() => {
+              setError('');
+              exportBackup(data).catch(() => setError('Backup non esportato. Riprova.'));
+            }}
+          >
             <Icon name="download" /> Esporta backup JSON
           </Button>
           <label className={`button secondary file-button ${busy ? 'disabled' : ''}`}>
@@ -112,7 +119,7 @@ export function Settings({
           <span>
             <strong>Vibrazione</strong>
             <small>
-              {'vibrate' in navigator
+              {vibrationAvailable()
                 ? 'Un avviso breve, se consentito dal dispositivo.'
                 : 'Vibrazione non supportata da questo browser.'}
             </small>
@@ -120,7 +127,7 @@ export function Settings({
           <input
             type="checkbox"
             checked={data.preferences.vibration}
-            disabled={busy || !('vibrate' in navigator)}
+            disabled={busy || !vibrationAvailable()}
             onChange={(e) => {
               const checked = e.target.checked;
               void act((d) => {
@@ -129,15 +136,28 @@ export function Settings({
             }}
           />
         </label>
-        <p className="notice">
-          Con app chiusa o schermo bloccato, suono e vibrazione potrebbero non arrivare. Quando
-          riapri Serie, il timer viene ricalcolato dalla sua scadenza reale.
-        </p>
+        {pwa.native && (
+          <p>
+            Il conto alla rovescia resta visibile nella Dynamic Island e sulla schermata di blocco,
+            e una notifica ti avvisa quando il recupero finisce. Puoi gestirli da Impostazioni iOS ›
+            Serie.
+          </p>
+        )}
+        {!pwa.native && (
+          <p className="notice">
+            Con app chiusa o schermo bloccato, suono e vibrazione potrebbero non arrivare. Quando
+            riapri Serie, il timer viene ricalcolato dalla sua scadenza reale.
+          </p>
+        )}
       </section>
       <section className="settings-section">
         <h2>Sempre a portata di mano.</h2>
         {pwa.installed ? (
-          <p>Serie è aperta come app installata.</p>
+          <p>
+            {pwa.native
+              ? 'Serie è installata come app per iPhone.'
+              : 'Serie è aperta come app installata.'}
+          </p>
         ) : pwa.canInstall ? (
           <Button variant="primary" onClick={() => void pwa.install()}>
             Installa Serie
@@ -159,31 +179,33 @@ export function Settings({
         </p>
         {pwa.error && <p className="error-text">{pwa.error}</p>}
       </section>
-      <section className="settings-section">
-        <h2>Aggiornamenti senza interruzioni.</h2>
-        {pwa.needRefresh ? (
-          <>
-            <p>Una nuova versione di Serie è pronta.</p>
-            <Button disabled={busy || !!active || dirty} onClick={() => void pwa.update()}>
-              Aggiorna e riapri
-            </Button>
-            {(active || dirty || busy) && (
-              <p className="notice">
-                {active
-                  ? 'Termina o scarta la sessione prima di aggiornare.'
-                  : dirty
-                    ? 'Salva le modifiche alla scheda prima di aggiornare.'
-                    : 'Attendi il salvataggio dei dati.'}
-              </p>
-            )}
-          </>
-        ) : (
-          <p>
-            Nessun aggiornamento in attesa. Quando sarà disponibile, potrai applicarlo dopo aver
-            salvato le modifiche e concluso la sessione.
-          </p>
-        )}
-      </section>
+      {!pwa.native && (
+        <section className="settings-section">
+          <h2>Aggiornamenti senza interruzioni.</h2>
+          {pwa.needRefresh ? (
+            <>
+              <p>Una nuova versione di Serie è pronta.</p>
+              <Button disabled={busy || !!active || dirty} onClick={() => void pwa.update()}>
+                Aggiorna e riapri
+              </Button>
+              {(active || dirty || busy) && (
+                <p className="notice">
+                  {active
+                    ? 'Termina o scarta la sessione prima di aggiornare.'
+                    : dirty
+                      ? 'Salva le modifiche alla scheda prima di aggiornare.'
+                      : 'Attendi il salvataggio dei dati.'}
+                </p>
+              )}
+            </>
+          ) : (
+            <p>
+              Nessun aggiornamento in attesa. Quando sarà disponibile, potrai applicarlo dopo aver
+              salvato le modifiche e concluso la sessione.
+            </p>
+          )}
+        </section>
+      )}
       <p className="version">Serie · versione 1.0 · fatto per allenarti.</p>
       {backup && (
         <Modal title="Importa il tuo backup" onClose={() => setBackup(null)}>
@@ -207,7 +229,14 @@ export function Settings({
             L’importazione sostituirà tutti i dati presenti, inclusa un’eventuale sessione in corso.
             Non unisce i due archivi.
           </p>
-          <Button onClick={() => downloadBackup(data)}>Esporta prima i dati attuali</Button>
+          <Button
+            onClick={() => {
+              setError('');
+              exportBackup(data).catch(() => setError('Backup non esportato. Riprova.'));
+            }}
+          >
+            Esporta prima i dati attuali
+          </Button>
           <div className="actions">
             <Button onClick={() => setBackup(null)}>Annulla</Button>
             <Button
