@@ -1,0 +1,6 @@
+node_modules
+dist
+.superpowers
+plan.md
+docs/verification
+package-lock.json

@@ -1,0 +1,146 @@
+{
+  "issues": [],
+  "checks": [
+    {
+      "name": "desktop-welcome",
+      "violations": [],
+      "layout": {
+        "viewport": 1440,
+        "scrollWidth": 1440,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-welcome",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-home",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "desktop-home",
+      "violations": [],
+      "layout": {
+        "viewport": 1440,
+        "scrollWidth": 1440,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "desktop-session",
+      "violations": [],
+      "layout": {
+        "viewport": 1440,
+        "scrollWidth": 1440,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "desktop-recording",
+      "violations": [],
+      "layout": {
+        "viewport": 1440,
+        "scrollWidth": 1440,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-session",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-recording",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "tablet-session",
+      "violations": [],
+      "layout": {
+        "viewport": 768,
+        "scrollWidth": 768,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "tablet-recording",
+      "violations": [],
+      "layout": {
+        "viewport": 768,
+        "scrollWidth": 768,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "zoom-session",
+      "violations": [],
+      "layout": {
+        "viewport": 720,
+        "scrollWidth": 720,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-editor",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-weekdays",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-settings",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-empty-history",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "focus": {
+        "tag": "BUTTON",
+        "outline": "solid"
+      }
+    }
+  ]
+}

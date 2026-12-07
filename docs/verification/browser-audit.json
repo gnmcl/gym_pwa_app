@@ -1,0 +1,148 @@
+{
+  "issues": [],
+  "checks": [
+    {
+      "name": "desktop-welcome",
+      "violations": [],
+      "layout": {
+        "viewport": 1440,
+        "scrollWidth": 1440,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-welcome",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-home",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "desktop-home",
+      "violations": [],
+      "layout": {
+        "viewport": 1440,
+        "scrollWidth": 1440,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "desktop-session",
+      "violations": [],
+      "layout": {
+        "viewport": 1440,
+        "scrollWidth": 1440,
+        "smallButtons": [
+          {
+            "text": "60 s",
+            "width": 39.953125,
+            "height": 44
+          },
+          {
+            "text": "90 s",
+            "width": 39.953125,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "mobile-session",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": [
+          {
+            "text": "60 s",
+            "width": 34.046875,
+            "height": 44
+          },
+          {
+            "text": "90 s",
+            "width": 34.046875,
+            "height": 44
+          },
+          {
+            "text": "120 s",
+            "width": 41,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "tablet-session",
+      "violations": [],
+      "layout": {
+        "viewport": 768,
+        "scrollWidth": 768,
+        "smallButtons": [
+          {
+            "text": "60 s",
+            "width": 39.953125,
+            "height": 44
+          },
+          {
+            "text": "90 s",
+            "width": 39.953125,
+            "height": 44
+          }
+        ]
+      }
+    },
+    {
+      "name": "zoom-session",
+      "violations": [],
+      "layout": {
+        "viewport": 720,
+        "scrollWidth": 720,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-editor",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-settings",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "name": "mobile-empty-history",
+      "violations": [],
+      "layout": {
+        "viewport": 360,
+        "scrollWidth": 360,
+        "smallButtons": []
+      }
+    },
+    {
+      "focus": {
+        "tag": "BODY",
+        "outline": "none"
+      }
+    }
+  ]
+}
