@@ -7,6 +7,13 @@ import { makeBackup, parseBackup } from '../src/core/backup';
 import { startSession } from '../src/core/logic';
 import type { Exercise, Program } from '../src/core/model';
 afterEach(cleanup);
+// jsdom has no modal dialogs.
+HTMLDialogElement.prototype.showModal = function () {
+  this.open = true;
+};
+HTMLDialogElement.prototype.close = function () {
+  this.open = false;
+};
 it('un esercizio vuoto creato e rimosso non rende il backup inutilizzabile', async () => {
   const d = fixture();
   let captured: Exercise[] = [];
