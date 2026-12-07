@@ -1,5 +1,5 @@
-import { createContext, useContext, useEffect, useRef } from 'react';
-import type { ReactNode, ButtonHTMLAttributes } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import type { ReactNode, ButtonHTMLAttributes, InputHTMLAttributes } from 'react';
 // One line-icon family: 24px grid, 1.7px round strokes, optical weight kept even across glyphs.
 const iconPaths: Record<string, ReactNode> = {
   workout: (
@@ -34,6 +34,12 @@ const iconPaths: Record<string, ReactNode> = {
   arrow: <path d="M4.75 12h14.5M13.5 6.25 19.25 12l-5.75 5.75" />,
   check: <path d="m5 12.5 4.25 4.25L19 7" pathLength={1} />,
   plus: <path d="M12 5v14M5 12h14" />,
+  camera: (
+    <>
+      <path d="M4.75 8.25a2 2 0 0 1 2-2h1.6l1.4-2h4.5l1.4 2h1.6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6.75a2 2 0 0 1-2-2z" />
+      <circle cx="12" cy="12.75" r="3.25" />
+    </>
+  ),
   clock: (
     <>
       <circle cx="12" cy="12" r="8.75" />
@@ -77,6 +83,59 @@ export function Button({
     <button {...props} className={`button ${variant} ${className}`}>
       {children}
     </button>
+  );
+}
+/** Icon-only way back: a lime ‹ in a 48px round target; `label` names where it leads. */
+export function BackButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <Button
+      variant="ghost"
+      className="back-button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+    >
+      <Icon name="back" />
+    </Button>
+  );
+}
+/**
+ * A name field whose text is a suggestion: selecting it empties the box for the user's own text.
+ * Nothing changes until they type; if they leave it empty, the previous name comes back.
+ */
+export function NameInput({
+  value,
+  onValue,
+  onFocus,
+  onBlur,
+  ...props
+}: Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> & {
+  value: string;
+  onValue: (value: string) => void;
+}) {
+  // the name as it was when the field was selected; null while the field is not selected
+  const [before, setBefore] = useState<string | null>(null);
+  const [typed, setTyped] = useState(false);
+  return (
+    <input
+      {...props}
+      value={before !== null && !typed ? '' : value}
+      onFocus={(e) => {
+        setBefore(value);
+        setTyped(false);
+        onFocus?.(e);
+      }}
+      onChange={(e) => {
+        setTyped(true);
+        onValue(e.target.value);
+      }}
+      onBlur={(e) => {
+        if (before !== null && typed && !e.target.value.trim()) onValue(before);
+        setBefore(null);
+        setTyped(false);
+        onBlur?.(e);
+      }}
+    />
   );
 }
 export const FeedbackContext = createContext({ error: '', failed: false, retry: async () => {} });

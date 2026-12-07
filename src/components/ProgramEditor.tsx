@@ -1,17 +1,28 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { AppData, Program, Exercise, Day } from '../core/model';
 import { clone, id, activeSession } from '../core/model';
 import { validateProgram } from '../core/logic';
-import { Button, Icon, Modal } from './ui';
-const weekdays = ['Lun', 'Mar', 'Mer', 'Gio', 'Ven', 'Sab', 'Dom'];
+import { applyScan } from '../core/scan';
+import type { ScanResult } from '../core/scan';
+import { photoImportAvailable, scanPhoto } from '../core/photoImport';
+import { Button, Icon, Modal, NameInput } from './ui';
+const weekdays = ['Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato', 'Domenica'];
+/** What the editor would save, ignoring blank exercises that no day uses. */
+function snapshot(program: Program, exercises: Exercise[]) {
+  const used = new Set(program.days.flatMap((d) => d.prescriptions.map((p) => p.exerciseId)));
+  return JSON.stringify([program, exercises.filter((e) => e.name.trim() || used.has(e.id))]);
+}
 export function ProgramEditor({
   data,
   onSave,
+  onDelete,
   onDirty,
   busy,
 }: {
   data: AppData;
   onSave: (p: Program, e: Exercise[]) => Promise<boolean>;
+  /** Deletes the saved plan for good; history stays. */
+  onDelete: () => Promise<boolean>;
   onDirty: (dirty: boolean) => void;
   busy: boolean;
 }) {
@@ -21,8 +32,21 @@ export function ProgramEditor({
   const [exercises, setExercises] = useState(() => clone(data.exercises));
   const [error, setError] = useState(''),
     [saved, setSaved] = useState(false),
-    [remove, setRemove] = useState<{ title: string; action: () => void } | null>(null);
+    [remove, setRemove] = useState<{ title: string; action: () => void } | null>(null),
+    [deleting, setDeleting] = useState(false);
   const editVersion = useRef(0);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [scanning, setScanning] = useState(false),
+    [scanError, setScanError] = useState(''),
+    [scanChoice, setScanChoice] = useState<ScanResult | null>(null),
+    [imported, setImported] = useState<{ days: number; items: number; skipped: string[] } | null>(
+      null,
+    ),
+    [uncertain, setUncertain] = useState<Set<string>>(() => new Set());
+  // the last saved state: the save bar shows only while the editor differs from it
+  const [baseline, setBaseline] = useState(() => snapshot(program, exercises));
+  const dirty = snapshot(program, exercises) !== baseline;
+  useEffect(() => onDirty(dirty), [dirty, onDirty]);
   function change(fn: (p: Program) => void) {
     editVersion.current++;
     setProgram((p) => {
@@ -31,7 +55,6 @@ export function ProgramEditor({
       return n;
     });
     setSaved(false);
-    onDirty(true);
   }
   function editDay(dayId: string, fn: (d: Day) => void) {
     change((p) => fn(p.days.find((d) => d.id === dayId)!));
@@ -50,9 +73,43 @@ export function ProgramEditor({
       d.prescriptions.push({ id: id(), exerciseId: eid!, sets: 3, reps: '8–12', rest: 90 }),
     );
   }
+  async function readPhoto(file: File) {
+    setScanError('');
+    setScanning(true);
+    try {
+      const scan = await scanPhoto(file);
+      if (!scan.days.length)
+        setScanError(
+          'Non ho trovato esercizi nella foto. Prova con una foto più nitida, dritta e ben illuminata.',
+        );
+      else if (!program.demo && program.days.some((d) => d.prescriptions.length))
+        setScanChoice(scan);
+      else importScan(scan, 'replace');
+    } catch (e) {
+      setScanError((e as Error).message || 'Lettura della foto non riuscita.');
+    } finally {
+      setScanning(false);
+    }
+  }
+  /** Fills the editor with what the photo says; the user checks it and saves. */
+  function importScan(scan: ScanResult, mode: 'replace' | 'append') {
+    const result = applyScan(program, exercises, scan, mode);
+    editVersion.current++;
+    setProgram(result.program);
+    setExercises(result.exercises);
+    setUncertain(new Set(result.uncertain));
+    setImported({
+      days: scan.days.length,
+      items: scan.days.reduce((n, d) => n + d.items.length, 0),
+      skipped: scan.skipped,
+    });
+    setSaved(false);
+    setError('');
+  }
   async function save() {
     setError('');
     const savingVersion = editVersion.current;
+    const savingSnapshot = snapshot(program, exercises);
     try {
       validateProgram(program, exercises);
       const used = new Set(program.days.flatMap((d) => d.prescriptions.map((p) => p.exerciseId)));
@@ -70,9 +127,11 @@ export function ProgramEditor({
           return [{ ...e, archived: !used.has(e.id) }];
         }),
       );
+      if (ok) setBaseline(savingSnapshot);
       if (ok && savingVersion === editVersion.current) {
         setSaved(true);
-        onDirty(false);
+        setImported(null);
+        setUncertain(new Set());
       }
     } catch (e) {
       setError((e as Error).message);
@@ -93,14 +152,60 @@ export function ProgramEditor({
           originale.
         </p>
       )}
+      {photoImportAvailable() && (
+        <div className="photo-import">
+          <Button onClick={() => photoInput.current?.click()} disabled={scanning || busy}>
+            <Icon name="camera" /> {scanning ? 'Lettura della foto…' : 'Importa da foto'}
+          </Button>
+          <p className="muted">
+            Fotografa la scheda della palestra: il testo viene letto sul telefono, senza inviarlo.
+          </p>
+          <input
+            ref={photoInput}
+            type="file"
+            accept="image/*"
+            hidden
+            aria-label="Foto della scheda"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) void readPhoto(file);
+            }}
+          />
+          {scanError && (
+            <p className="error-text" role="alert">
+              {scanError}
+            </p>
+          )}
+        </div>
+      )}
+      {imported && (
+        <div className="notice import-notice" role="status">
+          <p>
+            Ho letto {imported.items} {imported.items === 1 ? 'esercizio' : 'esercizi'} in{' '}
+            {imported.days} {imported.days === 1 ? 'giornata' : 'giornate'}. Controlla serie,
+            ripetizioni e recuperi, soprattutto quelli segnati “Da verificare”, poi salva.
+          </p>
+          {imported.skipped.length > 0 && (
+            <details>
+              <summary>Righe non riconosciute ({imported.skipped.length})</summary>
+              <ul>
+                {imported.skipped.map((line, i) => (
+                  <li key={i}>{line}</li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
       <label className="program-name">
         Nome della scheda
-        <input
+        <NameInput
           value={program.name}
           maxLength={150}
-          onChange={(e) =>
+          onValue={(name) =>
             change((p) => {
-              p.name = e.target.value;
+              p.name = name;
             })
           }
         />
@@ -110,13 +215,13 @@ export function ProgramEditor({
           <div className="day-editor-heading">
             <label>
               Giornata {di + 1}
-              <input
+              <NameInput
                 aria-label={`Nome giornata ${di + 1}`}
                 value={day.name}
                 maxLength={150}
-                onChange={(e) =>
+                onValue={(name) =>
                   editDay(day.id, (d) => {
-                    d.name = e.target.value;
+                    d.name = name;
                   })
                 }
               />
@@ -160,9 +265,10 @@ export function ProgramEditor({
             </legend>
             <div className="weekdays">
               {weekdays.map((w, idx) => (
-                <label key={w}>
+                <label key={w} title={w}>
                   <input
                     type="checkbox"
+                    aria-label={w}
                     checked={day.weekdays.includes(idx)}
                     onChange={() =>
                       editDay(day.id, (d) => {
@@ -172,7 +278,7 @@ export function ProgramEditor({
                       })
                     }
                   />
-                  <span>{w}</span>
+                  <span aria-hidden="true">{w[0]}</span>
                 </label>
               ))}
             </div>
@@ -183,7 +289,10 @@ export function ProgramEditor({
               return (
                 <div className="prescription" key={p.id}>
                   <div className="row between">
-                    <span className="muted">Esercizio {pi + 1}</span>
+                    <span className="muted">
+                      Esercizio {pi + 1}
+                      {uncertain.has(p.id) && <span className="badge warning">Da verificare</span>}
+                    </span>
                     <div className="row compact">
                       <Button
                         variant="ghost"
@@ -216,17 +325,14 @@ export function ProgramEditor({
                   </div>
                   <label>
                     Nome esercizio
-                    <input
+                    <NameInput
                       value={ex.name}
                       placeholder="Es. Panca piana"
                       maxLength={200}
-                      onChange={(e) => {
+                      onValue={(name) => {
                         editVersion.current++;
-                        setExercises((es) =>
-                          es.map((x) => (x.id === ex.id ? { ...x, name: e.target.value } : x)),
-                        );
+                        setExercises((es) => es.map((x) => (x.id === ex.id ? { ...x, name } : x)));
                         setSaved(false);
-                        onDirty(true);
                       }}
                     />
                   </label>
@@ -324,22 +430,92 @@ export function ProgramEditor({
       >
         <Icon name="plus" /> Aggiungi giornata
       </Button>
-      <div className="editor-save">
-        <div aria-live="polite">
-          {error ? (
-            <p className="error-text" role="alert">
-              {error}
-            </p>
-          ) : saved ? (
-            <p className="success-text">Scheda salvata.</p>
-          ) : (
-            <p className="muted">Salva per applicare le modifiche.</p>
-          )}
+      {data.program && (
+        <div className="editor-delete">
+          <Button variant="danger" disabled={busy} onClick={() => setDeleting(true)}>
+            Elimina scheda
+          </Button>
         </div>
-        <Button variant="primary" onClick={() => void save()} disabled={busy}>
-          Salva scheda <Icon name="check" />
-        </Button>
+      )}
+      <div className="editor-status" aria-live="polite">
+        {saved && !dirty && <p className="success-text">Scheda salvata.</p>}
       </div>
+      {dirty && (
+        <div className="editor-save">
+          <div>
+            {error ? (
+              <p className="error-text" role="alert">
+                {error}
+              </p>
+            ) : (
+              <p className="muted">Salva per applicare le modifiche.</p>
+            )}
+          </div>
+          <Button variant="primary" onClick={() => void save()} disabled={busy}>
+            Salva scheda <Icon name="check" />
+          </Button>
+        </div>
+      )}
+      {scanChoice && (
+        <Modal title="Hai già una scheda" onClose={() => setScanChoice(null)}>
+          <p>
+            Vuoi sostituire le giornate attuali con quelle della foto, o aggiungerle in fondo? Nulla
+            viene salvato finché non premi Salva scheda.
+          </p>
+          <div className="actions">
+            <Button
+              onClick={() => {
+                importScan(scanChoice, 'append');
+                setScanChoice(null);
+              }}
+            >
+              Aggiungi in fondo
+            </Button>
+            <Button
+              variant="primary"
+              onClick={() => {
+                importScan(scanChoice, 'replace');
+                setScanChoice(null);
+              }}
+            >
+              Sostituisci
+            </Button>
+          </div>
+        </Modal>
+      )}
+      {deleting && data.program && (
+        <Modal title="Elimina scheda" onClose={() => setDeleting(false)}>
+          {activeSession(data) ? (
+            <>
+              <p>C’è un allenamento in corso. Terminalo o scartalo prima di eliminare la scheda.</p>
+              <div className="actions">
+                <Button onClick={() => setDeleting(false)}>Ho capito</Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <p>
+                «{data.program.name}» verrà eliminata con tutte le giornate e gli esercizi. Lo
+                storico degli allenamenti resta. Non si può annullare.
+              </p>
+              <div className="actions">
+                <Button onClick={() => setDeleting(false)}>Annulla</Button>
+                <Button
+                  variant="danger"
+                  disabled={busy}
+                  onClick={() => {
+                    void onDelete().then((ok) => {
+                      if (!ok) setDeleting(false);
+                    });
+                  }}
+                >
+                  Elimina definitivamente
+                </Button>
+              </div>
+            </>
+          )}
+        </Modal>
+      )}
       {remove && (
         <Modal title={remove.title} onClose={() => setRemove(null)}>
           <p>

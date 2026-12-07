@@ -9,6 +9,7 @@ import {
   changeRest,
   finishSession,
   previousSet,
+  deleteProgram,
 } from '../src/core/logic';
 import { fixture } from './fixtures';
 describe('registrazione', () => {
@@ -95,4 +96,23 @@ it('un recupero prescritto a zero non crea una scadenza', () => {
   startSession(d, 'day', 1000);
   confirmSet(d, activeSession(d)!.sets[0].id, '0', '1', 2000);
   expect(d.rest).toBeNull();
+});
+describe('elimina scheda', () => {
+  it('toglie la scheda, archivia gli esercizi e conserva lo storico', () => {
+    const d = fixture();
+    startSession(d, 'day', 1000);
+    confirmSet(d, activeSession(d)!.sets[0].id, '50', '8', 2000);
+    finishSession(d, true, 3000);
+    d.exercises.push({ id: 'vuoto', name: ' ', archived: false });
+    deleteProgram(d);
+    expect(d.program).toBeNull();
+    expect(d.exercises).toEqual([{ id: 'ex', name: 'Squat', archived: true }]);
+    expect(d.sessions).toHaveLength(1);
+  });
+  it('non elimina la scheda durante un allenamento in corso', () => {
+    const d = fixture();
+    startSession(d, 'day', 1000);
+    expect(() => deleteProgram(d)).toThrow(/allenamento in corso/);
+    expect(d.program).not.toBeNull();
+  });
 });

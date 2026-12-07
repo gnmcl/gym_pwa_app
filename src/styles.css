@@ -13,6 +13,7 @@
   --text: #f2f4ee;
   --muted: #aeb6a7;
   --lime: #cdf264;
+  --lime-tint: #29341a;
   --danger: #ffac9e;
   --warning: #f2cf89;
   --radius: 14px;
@@ -32,6 +33,18 @@
 body {
   margin: 0;
   min-width: 320px;
+}
+/* keeps scrolled content from showing through the status bar (notch, Dynamic Island) */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top);
+  background: var(--bg);
+  z-index: 50;
+  pointer-events: none;
 }
 button,
 input,
@@ -135,6 +148,11 @@ input::placeholder {
   color: #8e9885;
   opacity: 1;
 }
+/* the hint leaves as soon as the field is selected, so the box is empty and ready to type in */
+input:focus::placeholder,
+textarea:focus::placeholder {
+  color: transparent;
+}
 input:not([type='checkbox'], [type='file']):hover,
 select:hover {
   border-color: #646e59;
@@ -231,14 +249,26 @@ a {
   background: var(--raised);
   color: var(--text);
 }
+/* like ghost, but the label is red: destructive actions are confirmed in a dialog */
+.button.back-button {
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 999px;
+  color: var(--lime);
+  /* the arrow, not the round target, lines up with the title below */
+  margin: 0 0 8px -20px;
+}
+.button.back-button:hover:not(:disabled, .disabled) {
+  color: var(--lime);
+}
 .button.danger {
-  background: #46251f;
-  color: #ffd2c9;
-  border-color: #805044;
+  background: transparent;
+  color: var(--danger);
+  padding: 10px 12px;
 }
 .button.danger:hover:not(:disabled, .disabled) {
-  background: #542d25;
-  border-color: #9a6152;
+  background: var(--raised);
 }
 /* the step: up 1px under a fine pointer, down 1px and 1.5% smaller on press */
 @media (hover: hover) and (pointer: fine) {
@@ -319,6 +349,38 @@ a {
   color: var(--lime);
   border-color: #4b5c2d;
 }
+.badge.warning {
+  background: #29281d;
+  color: var(--warning);
+  border-color: #4a4627;
+  margin-left: 10px;
+}
+.photo-import {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  margin: 16px 0 24px;
+}
+.photo-import p {
+  flex: 1;
+  min-width: 200px;
+  font-size: 0.85rem;
+}
+.photo-import .error-text {
+  flex-basis: 100%;
+}
+.import-notice details {
+  margin-top: 10px;
+}
+.import-notice summary {
+  cursor: pointer;
+}
+.import-notice ul {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
 .notice {
   padding: 16px 18px;
   background: #29281d;
@@ -340,8 +402,8 @@ a {
   top: 12px;
 }
 .app-header {
-  height: 88px;
-  padding: 0 40px;
+  height: calc(88px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 40px 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -696,14 +758,19 @@ a {
   color: var(--muted);
   font-weight: 400;
 }
+/* the seven days always fit one row: circles of 44px that shrink on narrow phones (about 37px at 360px) */
 .weekdays {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 44px));
   gap: 8px;
-  flex-wrap: wrap;
 }
 .weekdays label {
   cursor: pointer;
   position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
 }
 .weekdays input {
   position: absolute;
@@ -717,16 +784,16 @@ a {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 44px;
-  min-width: 46px;
-  padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: 999px;
+  background: var(--raised);
   color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 650;
 }
 .weekdays input:checked + span {
-  background: #34441d;
-  border-color: #718d3e;
+  background: var(--lime-tint);
   color: var(--lime);
 }
 .weekdays input:focus-visible + span {
@@ -745,6 +812,14 @@ a {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-top: 16px;
+}
+.editor-delete {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.editor-delete .button {
+  margin-left: -12px;
 }
 .editor-add {
   display: flex;
@@ -773,6 +848,10 @@ a {
 }
 .editor-save p {
   font-size: 0.85rem;
+}
+.editor-status p {
+  margin: 24px 0 0;
+  font-size: 0.8125rem;
 }
 .session-heading {
   margin-bottom: 22px;
@@ -947,7 +1026,6 @@ a {
 .use-previous.button {
   font-size: 0.75rem;
   padding: 5px 0;
-  min-height: 44px;
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -1018,7 +1096,6 @@ a {
   letter-spacing: -0.03em;
 }
 .rest-top .button {
-  min-height: 44px;
   font-size: 0.78rem;
   padding: 10px 12px;
 }
@@ -1370,8 +1447,8 @@ a {
     font-size: 1.9rem;
   }
   .app-header {
-    height: 76px;
-    padding: 0 20px;
+    height: calc(76px + env(safe-area-inset-top));
+    padding: env(safe-area-inset-top) 20px 0;
   }
   .wordmark {
     font-size: 2.4rem;
@@ -1534,12 +1611,7 @@ a {
     font-size: 0.73rem;
   }
   .weekdays {
-    gap: 5px;
-  }
-  .weekdays span {
-    min-width: 44px;
-    padding: 0 8px;
-    font-size: 0.73rem;
+    gap: 4px;
   }
   .prescription-fields {
     gap: 10px;
@@ -1572,7 +1644,6 @@ a {
   }
   .session-heading > .button {
     padding-left: 0;
-    min-height: 44px;
   }
   .session-progress {
     margin-bottom: 20px;
@@ -1770,13 +1841,6 @@ a {
     min-width: 0;
     width: 100%;
   }
-  .weekdays {
-    gap: 4px;
-  }
-  .weekdays span {
-    min-width: 44px;
-    padding: 0 5px;
-  }
   .prescription-fields input {
     padding: 10px;
   }
@@ -1932,12 +1996,10 @@ a {
 .weekdays span {
   transition:
     background-color var(--m-out) var(--ease),
-    border-color var(--m-out) var(--ease),
     color var(--m-out) var(--ease),
     transform var(--m-press) var(--ease);
 }
 .weekdays label:hover input:not(:checked) + span {
-  border-color: #5d6853;
   color: var(--text);
 }
 .weekdays label:active span {

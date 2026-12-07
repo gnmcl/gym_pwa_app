@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRegisterSW } from 'virtual:pwa-register/react';
+import { Capacitor } from '@capacitor/core';
 interface InstallPrompt extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: string }>;
@@ -65,11 +66,14 @@ export function usePWA(canUpdate: () => Promise<boolean>) {
       window.removeEventListener('appinstalled', onInstalled);
     };
   }, []);
+  // In the iOS app the web assets ship inside the binary: always offline, already installed.
+  const native = Capacitor.isNativePlatform();
   return {
-    offlineReady: offlineReady || controlledReady,
-    needRefresh: needRefresh || reloadNeeded,
-    error,
-    installed,
+    offlineReady: native || offlineReady || controlledReady,
+    needRefresh: !native && (needRefresh || reloadNeeded),
+    error: native ? '' : error,
+    installed: native || installed,
+    native,
     canInstall: !!install,
     install: async () => {
       if (install) {

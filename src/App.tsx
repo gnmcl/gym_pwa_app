@@ -3,9 +3,10 @@ import type { AppData, Session } from './core/model';
 import { activeSession, clone } from './core/model';
 import { SerieDB, readData } from './core/database';
 import { Store, message } from './core/store';
-import { demoProgram, startSession } from './core/logic';
+import { deleteProgram, demoProgram, startSession } from './core/logic';
 import { downloadBackup } from './core/backup';
 import { usePWA } from './core/pwa';
+import { syncRestActivity } from './core/liveActivity';
 import { Button, Icon, Modal, FeedbackContext } from './components/ui';
 import { Home } from './components/Home';
 import { ProgramEditor } from './components/ProgramEditor';
@@ -35,6 +36,7 @@ export default function App() {
   useEffect(() => {
     void store.load().catch(() => {});
   }, []);
+  useEffect(() => syncRestActivity(store), []);
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
       if (dirty || store.status === 'saving' || store.status === 'error') {
@@ -219,6 +221,7 @@ export default function App() {
                   setInSession(false);
                   setSummary(s);
                 }}
+                onBack={() => setInSession(false)}
               />
             ) : (
               <Home
@@ -249,6 +252,16 @@ export default function App() {
                 act((d) => {
                   d.program = clone(program);
                   d.exercises = clone(exercises);
+                })
+              }
+              onDelete={() =>
+                act(deleteProgram).then((ok) => {
+                  if (ok) {
+                    setDirty(false);
+                    setEditorKey((k) => k + 1);
+                    setTab('workout');
+                  }
+                  return ok;
                 })
               }
             />

@@ -1,0 +1,10 @@
+{
+  "appId": "it.serie.app",
+  "appName": "Serie",
+  "webDir": "dist",
+  "backgroundColor": "#111410",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#111410"
+  }
+}

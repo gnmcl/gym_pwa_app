@@ -191,12 +191,15 @@ export function parseBackup(text: string): Backup {
   if (data.program) validateProgram(data.program, data.exercises);
   return b as unknown as Backup;
 }
+export const backupJson = (data: AppData) => JSON.stringify(makeBackup(data), null, 2);
+export const backupFileName = (name = 'serie-backup') =>
+  `${name}-${new Date().toISOString().slice(0, 10)}.json`;
 export function downloadBackup(data: AppData, name = 'serie-backup') {
-  const blob = new Blob([JSON.stringify(makeBackup(data), null, 2)], { type: 'application/json' }),
+  const blob = new Blob([backupJson(data)], { type: 'application/json' }),
     url = URL.createObjectURL(blob),
     a = document.createElement('a');
   a.href = url;
-  a.download = `${name}-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = backupFileName(name);
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
